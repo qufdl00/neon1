@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Neon Loop</title>
+  <style>
+    html,body{height:100%;margin:0;background:#0a0a0a} /* 배경색: 어두운 회색(바꿔도 됨) */
+    .wrap{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    video{width:100%;height:100%;object-fit:cover;display:block}
+    /* 비디오 로드 실패 시 보여줄 배경 텍스트 */
+    .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;pointer-events:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- neon.mp4 파일과 동일 폴더인지 확인 -->
+    <video id="v" src="neon.mp4" autoplay muted loop playsinline preload="auto"></video>
+
+    <!-- 비디오 로드 실패 시 메시지(보이는 건 개발용) -->
+    <div class="fallback" id="fallback" style="display:none">비디오 로드 실패 — neon.mp4 파일 경로/이름 확인</div>
+  </div>
+
+  <script>
+    const v = document.getElementById('v');
+    const f = document.getElementById('fallback');
+
+    // 재생 실패나 네트워크 오류 감지
+    v.addEventListener('error', (e)=>{
+      console.error('Video error', e);
+      f.style.display = 'flex';
+    });
+
+    // 자동재생 막혔을 경우를 대비 (muted로 다시 시도)
+    window.addEventListener('load', async ()=>{
+      try{ await v.play(); }
+      catch(err){
+        console.warn('Autoplay blocked, muting and retrying', err);
+        v.muted = true;
+        try{ await v.play(); }catch(e){ console.error(e); }
+      }
+    });
+  </script>
+</body>
+</html>
